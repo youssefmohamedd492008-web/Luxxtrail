@@ -13,7 +13,7 @@ a{color:inherit}
 .btn::after,.book::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.5s ease-in-out infinite}
 .btn:hover,.book:hover,.topbook:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(212,175,55,.45)}
 .hero{position:relative;min-height:80vh;display:flex;align-items:center;padding:60px 6%;color:#fff;overflow:hidden;background:#0f1a2e}
-.hero .bg{position:absolute;inset:0;background:linear-gradient(rgba(10,18,34,.45),rgba(10,18,34,.8)),url(img/ritz.jpg) center/cover;animation:zoom 18s ease-in-out infinite alternate}
+.hero .bg{position:absolute;inset:0;background:linear-gradient(rgba(10,18,34,.45),rgba(10,18,34,.8)),url(https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/The_Nile_Ritz-Carlton%2C_Tahrir_Square%2C_al-Q%C4%81hirah%2C_CG%2C_EGY_%2847909010521%29.jpg/960px-The_Nile_Ritz-Carlton%2C_Tahrir_Square%2C_al-Q%C4%81hirah%2C_CG%2C_EGY_%2847909010521%29.jpg) center/cover;animation:zoom 18s ease-in-out infinite alternate}
 .hero .in{position:relative;display:grid;gap:18px;justify-items:start;animation:up .9s ease both}
 .hero h1,.title h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(36px,7vw,68px);line-height:1.1}
 .hero p{font-size:18px;opacity:.92}

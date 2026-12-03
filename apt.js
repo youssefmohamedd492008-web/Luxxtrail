@@ -77,24 +77,126 @@ var st=document.createElement('style');
 st.textContent='.tag{position:absolute;top:12px;inset-inline-start:12px;background:rgba(17,17,17,.75);color:#d4af37;padding:4px 12px;border-radius:999px;font-size:13px}.pr{font-weight:600;color:#111!important}.gal{display:grid;gap:12px;grid-template-columns:1fr}.gal figure{margin:0}.gal img{display:block;width:100%;height:auto;border-radius:16px;background:#eee}.gal figcaption{font-size:13px;color:#666;margin-top:4px}@media(min-width:768px){.gal{grid-template-columns:repeat(3,1fr)}}';
 document.head.appendChild(st);
 })();
+var APT_META={
+"zed-west-studio":{zone:"zayed",rooms:{en:"Studio · 1 bath",ar:"ستوديو · ١ حمام"}},
+"agouza-nile-apartment":{zone:"nile",rooms:{en:"3 bed + nanny room · 4 bath",ar:"٣ نوم + أوضة مربية · ٤ حمام"}},
+"corniche-hilton-ramses-studio":{zone:"nile",rooms:{en:"Studio · 1 bath",ar:"ستوديو · ١ حمام"}},
+"zed-towers-monthly":{zone:"zayed",rooms:{en:"2 bed · 2 bath",ar:"٢ نوم · ٢ حمام"}}
+};
+var APT_ZONES=[["zayed",{en:"Zayed",ar:"زايد"}],["zamalek",{en:"Zamalek",ar:"الزمالك"}],["nile",{en:"On the Nile",ar:"على النيل"}]];
+var azone="all";
+function aptRooms(a){var m=APT_META[a.slug];return m?m.rooms[lang]:""}
 function aptByslug(s){return APARTMENTS.filter(function(a){return a.slug===s})[0]}
 function aptCard(a,i){
   var x=t(),u='#/apartment/'+a.slug,n=a.name[lang];
   return '<article class="card" style="animation-delay:'+i*110+'ms"><a class="img" href="'+u+'"><img src="'+P(a.img[0])+'" alt="'+esc(n)+'" loading="lazy"'+(a.pos?' style="object-position:'+a.pos+'"':'')+'><span class="tag">'+(lang=='ar'?'للإيجار':'For rent')+'</span></a>'+
-  '<div class="body"><h3><a href="'+u+'">'+esc(n)+'</a></h3><p>'+esc(a.area[lang])+'</p>'+(a.rent?'<p>'+esc(a.rent[lang])+'</p>':'')+'<p class="pr">'+x.askPrice+'</p>'+
+  '<div class="body"><h3><a href="'+u+'">'+esc(n)+'</a></h3><p>'+esc(a.area[lang])+'</p>'+(aptRooms(a)?'<p class="rooms">'+esc(aptRooms(a))+'</p>':'')+(a.rent?'<p>'+esc(a.rent[lang])+'</p>':'')+'<p class="pr">'+x.askPrice+'</p>'+
   '<button type="button" class="book" data-book="'+esc(n)+'">'+x.bookWa+'</button><a class="dlink" href="'+u+'">'+x.details+'</a></div></article>';
 }
 function apartments(){
-  var x=t();
-  return title(x.tApts)+group(x.apartments,'<div class="filters">'+typeChips('a')+'</div><p>'+x.aptP+'</p>'+
-  (APARTMENTS.length?'<div class="grid">'+APARTMENTS.map(aptCard).join('')+'</div>':''));
+  var x=t(),used=APARTMENTS.map(function(a){return(APT_META[a.slug]||{}).zone}),
+  zs=APT_ZONES.filter(function(z){return used.indexOf(z[0])>-1});
+  if(azone!='all'&&used.indexOf(azone)<0)azone='all';
+  var list=APARTMENTS.filter(function(a){return azone=='all'||(APT_META[a.slug]||{}).zone==azone});
+  var chips='<div class="fg achips"><button type="button" class="chip" data-azone="all" aria-pressed="'+(azone=='all')+'">'+(lang=='ar'?'الكل':'All')+'</button>'+zs.map(function(z){return'<button type="button" class="chip" data-azone="'+z[0]+'" aria-pressed="'+(azone==z[0])+'">'+z[1][lang]+'</button>'}).join('')+'</div>';
+  return title(x.tApts)+group(x.apartments,'<div class="filters">'+typeChips('a')+chips+'</div><p>'+x.aptP+'</p>'+
+  (list.length?'<div class="grid">'+list.map(aptCard).join('')+'</div>':''));
 }
+function gallery(items,pos){
+  var N=items.length;
+  return '<div class="gwrap" data-n="'+N+'"><div class="gs" tabindex="0">'+items.map(function(it,i){return'<figure><img src="'+it.s+'" alt="'+esc(it.a||it.c||'')+'"'+(i?' loading="lazy"':'')+(pos?' style="object-position:'+pos+'"':'')+'>'+(it.c?'<figcaption>'+esc(it.c)+'</figcaption>':'')+'</figure>'}).join('')+'</div>'+
+  (N>1?'<span class="gcount">1 / '+N+'</span><button type="button" class="gnav gprev" data-g="-1" aria-label="Previous">‹</button><button type="button" class="gnav gnext" data-g="1" aria-label="Next">›</button>'+
+  '<div class="gdots">'+items.map(function(it,i){return'<i'+(i?'':' class="on"')+'></i>'}).join('')+'</div>':'')+'</div>';
+}
+function aptGallery(a){return gallery(a.img.map(function(s,i){return{s:P(s),c:a.cap[lang][i]}}),a.pos)}
+/* Hotel galleries: HOTEL_EXTRA[slug]=[{img:"https://...jpg",alt:"short English description",credit:"CC BY-SA 4.0, Author, via Wikimedia Commons"}]. With none, the hotel shows its one photo. */
+var HOTEL_EXTRA={
+"nile-ritz-carlton": [
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/Nile_Ritz_Carlton_%282%29.jpg?width=900",
+"alt": "The Nile Ritz-Carlton facade",
+"credit": "Mohamed Ouda, CC BY-SA 4.0, via Wikimedia Commons"
+},
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/View_of_Nile_%26_Ritz_Carlton_%28Ex_Nile_Hilton%29_%2810713994736%29.jpg?width=900",
+"alt": "The Nile Ritz-Carlton seen from the Nile",
+"credit": "Mark Muehlhaeusler, CC BY 2.0, via Wikimedia Commons"
+},
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/Former_Nile_Hilton_Hotel_Cairo_Egypt_June_2010.jpg?width=900",
+"alt": "The hotel building from the gardens",
+"credit": "Miłośnik Podróży, CC BY-SA 4.0, via Wikimedia Commons"
+}
+],
+"fairmont-nile-city": [
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/NileCityTowers.JPG?width=900",
+"alt": "Fairmont Nile City towers at night",
+"credit": "CaiEg, public domain, via Wikimedia Commons"
+}
+],
+"sofitel-nile-el-gezirah": [
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/El_Gezirah_Hotel%2C_Cairo_%282398217835%29.jpg?width=900",
+"alt": "Sofitel Cairo tower with Cairo Tower behind",
+"credit": "air babble, CC BY 2.0, via Wikimedia Commons"
+},
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/Cairo%2C_Nile_River%2C_Gezira_Island%2C_Egypt.jpg?width=900",
+"alt": "Sofitel tower on Gezira Island from the Nile",
+"credit": "Vyacheslav Argenberg, CC BY 4.0, via Wikimedia Commons"
+}
+],
+"cairo-marriott": [
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/Cairo_Marriott_Hotel_-_Zamalek-4508868160.jpg?width=900",
+"alt": "Cairo Marriott palace courtyard",
+"credit": "flyvancity, CC BY-SA 2.0, via Wikimedia Commons"
+},
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/Cairo_Marriott_Hotel.jpg?width=900",
+"alt": "Cairo Marriott palace arcades",
+"credit": "timsdad, CC BY-SA 3.0, via Wikimedia Commons"
+},
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/Cairo_Marriott_Hotel_Zamelek_Tower.jpg?width=900",
+"alt": "Cairo Marriott tower and palace",
+"credit": "timsdad, CC BY-SA 3.0, via Wikimedia Commons"
+}
+],
+"ramses-hilton": [
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/6th_October_Bridge_and_Ramses_Hilton.jpeg?width=900",
+"alt": "Ramses Hilton and 6th October Bridge at sunset",
+"credit": "E. E. Blum, CC BY-SA 3.0, via Wikimedia Commons"
+},
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/6_October_Bridge_and_Ramses_Hilton_at_night-Cairo.JPG?width=900",
+"alt": "Ramses Hilton and 6th October Bridge at night",
+"credit": "Faris knight, CC BY-SA 3.0, via Wikimedia Commons"
+}
+],
+"hilton-grand-nile": [
+{
+"img": "https://commons.wikimedia.org/wiki/Special:FilePath/Cairo_-_Garden_City_-_Hyatt_from_the_Nile.JPG?width=900",
+"alt": "Grand Nile tower from the Nile",
+"credit": "Daniel Mayer, CC BY-SA 4.0, via Wikimedia Commons"
+}
+]
+};
+var _detail=detail;
+detail=function(h){
+  var out=_detail(h),ex=HOTEL_EXTRA[h.slug]||[];
+  var items=[{s:h.img,a:h.alt}].concat(ex.map(function(e){return{s:e.img,a:e.alt}}));
+  out=out.replace(/<div class="dhero">[\s\S]*?<\/div>/,function(){return gallery(items)});
+  if(ex.length){var cr=ex.map(function(e){return e.credit}).filter(Boolean).join('; ');if(cr)out=out.replace('.</p><a class="more" href="#/hotels">','; '+esc(cr)+'.</p><a class="more" href="#/hotels">')}
+  return out;
+};
 function aptDetail(a){
   var x=t(),n=a.name[lang];
-  return '<div class="title"><h1>'+esc(n)+'</h1><p>'+esc(a.area[lang])+'</p></div><div class="dhero"><img src="'+P(a.img[0])+'" alt="'+esc(n)+'"></div>'+
+  return '<div class="title"><h1>'+esc(n)+'</h1><p>'+esc(a.area[lang])+'</p></div>'+aptGallery(a)+
   '<div class="dcta"><button type="button" class="cta" data-book="'+esc(n)+'">'+x.bookWa+'</button><span>'+x.askPrice+'. '+(lang=='ar'?'السعر بيتغير، كلمنا على واتساب.':'Prices change, message us on WhatsApp.')+'</span></div>'+
   group(lang=='ar'?'عن الشقة':'About this apartment','<ul class="facts">'+a.facts.map(function(f){return'<li>'+f[lang]+'</li>'}).join('')+'</ul>')+
-  group(lang=='ar'?'الصور':'Photos','<div class="gal">'+a.img.map(function(s,i){if(!i)return"";return'<figure><img src="'+P(s)+'" alt="'+esc(a.cap[lang][i])+'" loading="lazy"><figcaption>'+esc(a.cap[lang][i])+'</figcaption></figure>'}).join('')+'</div>')+
   group(lang=='ar'?'رأينا':'Our take','<p>'+a.take[lang]+'</p>')+
   '<a class="more" href="#/apartments">← '+(lang=='ar'?'كل الشقق':'All apartments')+'</a>';
 }
@@ -114,6 +216,50 @@ function dlgHtml(){
   '<label>'+x.wNights+'<input id="bk" type="number" min="1" max="90" step="1" inputmode="numeric" value="'+B.nights+'"></label></div><p class="note">'+x.wNote+'</p>'+
   '<div class="acts"><a id="bs" class="cta" target="_blank" rel="noopener">'+x.wSend+'</a><button type="button" class="close" data-close="1">'+x.wClose+'</button></div></div>';
 }
+var FEATURED_APTS=["zed-west-studio","zed-towers-monthly"];
+var _home=home;
+home=function(){
+  var h=_home(),x=t(),f=FEATURED_APTS.map(aptByslug).filter(Boolean),ar=lang=='ar';
+  var sec=f.length?group(ar?'شقق مميزة':'Featured apartments','<div class="grid">'+f.map(aptCard).join('')+'</div><a class="more" href="#/apartments">'+(ar?'شوف كل الشقق':'See all apartments')+'</a>'):'';
+  sec+=group(ar?'عنّا':'About us','<div class="about"><p>'+(ar?'Luxe Trail بتساعدك تحجز فندق أو شقة في القاهرة بسهولة. اختار اللي يعجبك وابعتلنا على واتساب، وإحنا نظبطلك الباقي. بنقولك سعر النهارده بالظبط، وبنرد بسرعة.':'Luxe Trail helps you book a hotel or an apartment in Cairo easily. Pick what you like and message us on WhatsApp, and we sort out the rest. We tell you today\'s exact price, and we reply fast.')+'</p><button type="button" class="book" data-book="">'+x.bookWa+'</button></div>');
+  var w=h.indexOf('<div class="why">'),i=w<0?-1:h.lastIndexOf('<section class="grp">',w);
+  if(i<0)return h+sec;
+  var j=h.indexOf('</section>',w);j=j<0?h.length:j+10;
+  return h.slice(0,i)+sec+h.slice(j);
+};
+
+(function(){
+var st=document.createElement('style');
+st.textContent='.rooms{display:inline-block;justify-self:start;font-size:13.5px;font-weight:600;padding:3px 12px;border-radius:999px;border:1px solid rgba(110,168,255,.4);color:#8fb4ff}.achips{display:flex;flex-wrap:wrap;gap:8px}.about{padding:20px 18px;border-radius:24px;border:1px solid rgba(110,168,255,.35);background:linear-gradient(160deg,#0e1a3a,#080e1f);display:grid;gap:14px}.about p{margin:0;font-size:16.5px;line-height:1.9;color:#e8edf8}'+
+'.gwrap{position:relative;margin-bottom:14px}.gs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:20px;gap:0}.gs::-webkit-scrollbar{display:none}'+
+'.gs figure{margin:0;flex:0 0 100%;scroll-snap-align:center;position:relative}.gs img{display:block;width:100%;height:300px;object-fit:cover;background:#0b1224}'+
+'.gs figcaption{position:absolute;inset-inline:0;bottom:0;padding:26px 14px 30px;font-size:13.5px;color:#fff;background:linear-gradient(transparent,rgba(3,6,13,.85))}'+
+'.gcount{position:absolute;top:12px;inset-inline-end:12px;background:rgba(3,6,13,.7);color:#fff;font-size:12.5px;padding:3px 10px;border-radius:999px;direction:ltr}'+
+'.gnav{position:absolute;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(3,6,13,.6);color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:0 0 3px}.gprev{left:10px}.gnext{right:10px}'+
+'.gdots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 14px}.gdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:all .25s}.gdots i.on{width:20px;border-radius:4px;background:#4f8cff}'+
+'@media(min-width:768px){.gs img{height:460px}}';
+document.head.appendChild(st);
+function gi(w){var s=w.querySelector('.gs');return Math.round(Math.abs(s.scrollLeft)/s.clientWidth)}
+document.addEventListener('scroll',function(e){var s=e.target;if(!s||!s.classList||!s.classList.contains('gs'))return;var w=s.parentNode,i=gi(w),d=w.querySelectorAll('.gdots i');
+  for(var k=0;k<d.length;k++)d[k].className=k==i?'on':'';w.querySelector('.gcount').textContent=(i+1)+' / '+w.getAttribute('data-n')},true);
+document.addEventListener('click',function(e){
+  var c=e.target.closest('[data-azone]');if(c){azone=c.getAttribute('data-azone');render();return}
+  var g=e.target.closest('[data-g]');if(g){var w=g.parentNode,s=w.querySelector('.gs'),n=+w.getAttribute('data-n'),rtl=document.documentElement.dir=='rtl',i=Math.max(0,Math.min(n-1,gi(w)+(+g.getAttribute('data-g'))*(rtl?-1:1)));
+    s.scrollTo({left:(rtl?-1:1)*i*s.clientWidth,behavior:'smooth'})}
+});
+})();
+
+(function(){
+var KEY='lt-theme';
+function cur(){try{return localStorage.getItem(KEY)=='light'?'light':'dark'}catch(e){return 'dark'}}
+document.documentElement.setAttribute('data-theme',cur());
+var _r2=render;
+render=function(){_r2();var n=document.querySelector('.topbar');if(!n||n.querySelector('.tbtn'))return;
+  var b=document.createElement('button');b.type='button';b.className='tbtn';b.setAttribute('aria-label','Light / dark');
+  b.innerHTML='<svg class="su" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg class="mo" viewBox="0 0 24 24"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5 8.9 8.9 0 1 0 20.5 14.6z"/></svg>';
+  var l=n.querySelector('.lang');n.insertBefore(b,l)};
+document.addEventListener('click',function(e){if(!e.target.closest('.tbtn'))return;var t=cur()=='light'?'dark':'light';try{localStorage.setItem(KEY,t)}catch(x){}document.documentElement.setAttribute('data-theme',t)});
+})();
 render();
 Promise.all(PHOTO_FILES.map(function(f){return fetch(f).then(function(r){return r.json()}).catch(function(){return{}})})).then(function(l){l.forEach(function(d){Object.assign(APT_IMGS,d)});render()});
 
